@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convene — Event Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <a href="#/dashboard" class="navbar__brand">
+      <span class="navbar__mark" aria-hidden="true"></span>
+      Convene
+    </a>
+    <div class="navbar__links">
+      <a href="#/dashboard" class="navbar__link" data-route="dashboard">Dashboard</a>
+      <a href="#/events" class="navbar__link" data-route="events">Events</a>
+      <a href="#/events/new" class="navbar__link" data-route="create">New Event</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- Dashboard view -->
+    <section id="view-dashboard" class="view">
+      <div class="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="page-head__sub">A live snapshot of everything happening on Convene.</p>
+        </div>
+      </div>
+      <p id="dashboard-loading" class="state state--loading">Loading stats…</p>
+      <div id="dashboard-stats" class="stat-grid" hidden></div>
+    </section>
+
+    <!-- Events list view -->
+    <section id="view-events" class="view">
+      <div class="page-head">
+        <div>
+          <h1>Events</h1>
+          <p class="page-head__sub">Browse, search, and manage every event on the platform.</p>
+        </div>
+        <a href="#/events/new" class="btn btn--primary">+ New event</a>
+      </div>
+
+      <form id="events-filters" class="filters" autocomplete="off">
+        <div class="field field--inline">
+          <label for="filter-search">Search</label>
+          <input id="filter-search" type="text" placeholder="Search by title…" />
+        </div>
+        <div class="field field--inline">
+          <label for="filter-category">Category</label>
+          <input id="filter-category" type="text" placeholder="Any category" />
+        </div>
+        <div class="field field--inline">
+          <label for="filter-location">Location</label>
+          <input id="filter-location" type="text" placeholder="Any location" />
+        </div>
+        <div class="field field--inline">
+          <label for="filter-date">Date</label>
+          <input id="filter-date" type="date" />
+        </div>
+        <button type="button" id="filter-clear" class="btn btn--ghost">Clear filters</button>
+      </form>
+
+      <p id="events-loading" class="state state--loading">Loading events…</p>
+      <p id="events-empty" class="state state--empty" hidden>No events match your filters.</p>
+      <div id="events-grid" class="events-grid"></div>
+    </section>
+
+    <!-- Event detail view -->
+    <section id="view-detail" class="view">
+      <a href="#/events" class="back-link">← Back to events</a>
+      <p id="detail-loading" class="state state--loading">Loading event…</p>
+
+      <div id="detail-content" hidden>
+        <div class="detail-header">
+          <div class="detail-header__info">
+            <span id="detail-category" class="pill"></span>
+            <h1 id="detail-title"></h1>
+            <dl class="detail-meta">
+              <div>
+                <dt>Location</dt>
+                <dd id="detail-location"></dd>
+              </div>
+              <div>
+                <dt>Date &amp; time</dt>
+                <dd id="detail-date"></dd>
+              </div>
+            </dl>
+            <p id="detail-description" class="detail-description"></p>
+          </div>
+
+          <div class="ticket-stub">
+            <span class="ticket-stub__notch ticket-stub__notch--top" aria-hidden="true"></span>
+            <span class="ticket-stub__label">Remaining</span>
+            <span id="detail-remaining" class="ticket-stub__value">—</span>
+            <span id="detail-capacity" class="ticket-stub__sub"></span>
+            <span class="ticket-stub__notch ticket-stub__notch--bottom" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="panel">
+            <h2>Register</h2>
+            <form id="register-form" class="form" autocomplete="off">
+              <div class="field">
+                <label for="reg-name">Name</label>
+                <input id="reg-name" name="name" type="text" />
+                <span class="field__error" id="reg-name-error"></span>
+              </div>
+              <div class="field">
+                <label for="reg-email">Email</label>
+                <input id="reg-email" name="email" type="email" />
+                <span class="field__error" id="reg-email-error"></span>
+              </div>
+              <button type="submit" class="btn btn--primary" id="register-submit">Register</button>
+            </form>
+            <p id="register-full-msg" class="form__notice" hidden>
+              This event is at full capacity — registration is closed.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2>Attendees <span class="panel__count" id="attendees-count">0</span></h2>
+            <ul id="attendees-list" class="attendees-list"></ul>
+            <p id="attendees-empty" class="state state--empty" hidden>No one has registered yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Create / edit event view -->
+    <section id="view-create" class="view">
+      <a href="#/events" class="back-link">← Back to events</a>
+      <h1 id="create-heading">New event</h1>
+      <form id="event-form" class="form form--card" autocomplete="off">
+        <div class="field">
+          <label for="ev-title">Title</label>
+          <input id="ev-title" name="title" type="text" />
+          <span class="field__error" id="ev-title-error"></span>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ev-category">Category</label>
+            <input id="ev-category" name="category" type="text" />
+            <span class="field__error" id="ev-category-error"></span>
+          </div>
+          <div class="field">
+            <label for="ev-location">Location</label>
+            <input id="ev-location" name="location" type="text" />
+            <span class="field__error" id="ev-location-error"></span>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ev-date">Date &amp; time</label>
+            <input id="ev-date" name="date" type="datetime-local" />
+            <span class="field__error" id="ev-date-error"></span>
+          </div>
+          <div class="field">
+            <label for="ev-capacity">Capacity</label>
+            <input id="ev-capacity" name="capacity" type="number" min="1" />
+            <span class="field__error" id="ev-capacity-error"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ev-description">Description</label>
+          <textarea id="ev-description" name="description" rows="4"></textarea>
+          <span class="field__error" id="ev-description-error"></span>
+        </div>
+        <button type="submit" class="btn btn--primary" id="event-submit">Create event</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div id="modal-overlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">Are you sure?</h3>
+      <p id="modal-body"></p>
+      <div class="modal__notch" aria-hidden="true"></div>
+      <div class="modal__actions">
+        <button type="button" id="modal-cancel" class="btn btn--ghost">Cancel</button>
+        <button type="button" id="modal-confirm" class="btn btn--danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
